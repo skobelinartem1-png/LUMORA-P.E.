@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0f16"><meta name="description" content="LUMORA — бесплатный веб-фоторедактор для обработки фотографий.">
+<title>LUMORA — Photo Editor</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">◉</span><span>LUMORA<small>PHOTO EDITOR</small></span></a>
+  <div class="top-actions">
+    <button id="undoBtn" class="ghost" title="Отменить Ctrl+Z">↶</button><button id="redoBtn" class="ghost" title="Повторить Ctrl+Shift+Z">↷</button>
+    <button id="compareBtn" class="secondary">Показать оригинал</button>
+    <button id="openBtn" class="secondary">Открыть фото</button><button id="exportBtn" class="primary">Экспорт</button>
+    <input id="fileInput" type="file" accept="image/*" hidden>
+  </div>
+</header>
+<main class="app">
+<aside class="toolbar">
+  <button class="tool active" data-panel="adjust"><span>◐</span>Коррекция</button>
+  <button class="tool" data-panel="transform"><span>⤢</span>Трансформация</button>
+  <button class="tool" data-panel="filters"><span>✦</span>Фильтры</button>
+  <button class="tool" data-panel="text"><span>T</span>Текст</button>
+  <div class="tool-spacer"></div><div class="hint">LUMORA<br><small>Рабочее пространство</small></div>
+</aside>
+<section class="workspace">
+  <div class="canvas-toolbar"><div><strong id="imageName">Новый проект</strong><span id="imageInfo">Загрузите изображение, чтобы начать</span></div>
+    <div class="zoom-controls"><button id="zoomOut">−</button><span id="zoomValue">100%</span><button id="zoomIn">+</button><button id="fitBtn">По размеру</button></div>
+  </div>
+  <div class="canvas-area" id="canvasArea">
+    <div class="empty-state" id="emptyState"><div class="empty-icon">✧</div><h2>Ваше творчество начинается здесь</h2><p>Загрузите фотографию, чтобы приступить к редактированию</p><button class="primary" id="emptyOpen">Выбрать изображение</button><small>JPG, PNG, WebP и другие форматы браузера</small></div>
+    <canvas id="canvas" hidden></canvas>
+    <div id="cropActions" class="crop-actions" hidden>
+      <span>Выделите область обрезки</span>
+      <button id="cropApply" class="primary" disabled>Применить</button>
+      <button id="cropCancel" class="secondary">Отмена</button>
+    </div>
+  </div>
+  <div class="statusbar"><span>● Локальная обработка</span><span id="statusText">Готово к работе</span></div>
+</section>
+<aside class="inspector">
+  <div class="panel-heading"><div><small>НАСТРОЙКИ</small><h2 id="panelTitle">Цветокоррекция</h2></div><span class="spark">✦</span></div>
+  <section class="panel active" id="panel-adjust">
+    <div class="control"><div class="control-label"><label>Яркость</label><output id="brightnessOut">0</output></div><input id="brightness" type="range" min="-100" max="100" value="0"></div>
+    <div class="control"><div class="control-label"><label>Контрастность</label><output id="contrastOut">0</output></div><input id="contrast" type="range" min="-100" max="100" value="0"></div>
+    <div class="control"><div class="control-label"><label>Насыщенность</label><output id="saturationOut">100%</output></div><input id="saturation" type="range" min="0" max="200" value="100"></div>
+    <div class="control"><div class="control-label"><label>Температура</label><output id="temperatureOut">0</output></div><input id="temperature" type="range" min="-50" max="50" value="0"></div>
+    <div class="control"><div class="control-label"><label>Размытие</label><output id="blurOut">0</output></div><input id="blur" type="range" min="0" max="8" step=".5" value="0"></div>
+    <button id="resetAdjust" class="secondary full">Сбросить коррекцию</button>
+  </section>
+  <section class="panel" id="panel-transform">
+    <h3>Поворот и отражение</h3><div class="button-grid"><button id="rotateLeft" class="secondary">↶ 90°</button><button id="rotateRight" class="secondary">↷ 90°</button><button id="flipH" class="secondary">↔ По горизонтали</button><button id="flipV" class="secondary">↕ По вертикали</button></div>
+    <div class="control arbitrary-rotation">
+      <div class="control-label"><label for="photoRotation">Произвольный поворот</label><output id="photoRotationOut">0°</output></div>
+      <input id="photoRotation" type="range" min="-180" max="180" step="1" value="0">
+      <button id="resetPhotoRotation" class="secondary full">Сбросить угол</button>
+    </div>
+    <h3>Соотношение сторон</h3>
+    <p class="note">Выберите пропорции. Рамку можно перемещать и менять её размер прямо на фотографии.</p>
+    <div class="ratio-grid">
+      <button class="secondary ratio-btn active" data-ratio="free">Свободно</button>
+      <button class="secondary ratio-btn" data-ratio="1:1">1:1</button>
+      <button class="secondary ratio-btn" data-ratio="4:3">4:3</button>
+      <button class="secondary ratio-btn" data-ratio="3:2">3:2</button>
+      <button class="secondary ratio-btn" data-ratio="16:9">16:9</button>
+      <button class="secondary ratio-btn" data-ratio="9:16">9:16</button>
+      <button class="secondary ratio-btn" data-ratio="4:5">4:5</button>
+      <button class="secondary ratio-btn" data-ratio="21:9">21:9</button>
+    </div>
+    <div class="crop-sidebar-actions">
+      <button id="cropStart" class="secondary full">Начать обрезку</button>
+      <button id="cropApplySide" class="primary full" disabled>Применить обрезку</button>
+      <button id="cropCancelSide" class="secondary full" disabled>Отменить обрезку</button>
+    </div>
+    <p id="cropHint" class="note">Выберите соотношение сторон, нажмите «Начать обрезку», выделите область на фотографии и примените результат.</p>
+    <h3>Размер изображения</h3>
+    <div class="input-row"><label>Ширина (px)</label><input id="widthInput" type="number" min="1"></div>
+    <div class="input-row"><label>Высота (px)</label><input id="heightInput" type="number" min="1"></div>
+    <label class="check"><input id="lockRatio" type="checkbox" checked> Сохранять пропорции</label><button id="resizeBtn" class="primary full">Применить размер</button>
+  </section>
+  <section class="panel" id="panel-filters">
+    <div class="filter-tools"><input id="filterSearch" type="search" placeholder="Поиск фильтра..."><button id="showFavorites" class="secondary">♡ Избранное</button></div>
+    <div class="category-list" id="filterCategories"></div>
+    <div class="filter-grid" id="filterGrid"></div>
+    <div class="control intensity-control"><div class="control-label"><label>Интенсивность фильтра</label><output id="filterIntensityOut">100%</output></div><input id="filterIntensity" type="range" min="0" max="100" value="100"></div>
+    <button id="clearFilter" class="secondary full">Убрать фильтр</button>
+  </section>
+  <section class="panel" id="panel-text">
+    <h3>Добавить надпись</h3><textarea id="textValue" rows="3" placeholder="Введите текст..."></textarea>
+    <div class="input-row"><label>Размер</label><input id="textSize" type="number" min="8" max="200" value="48"></div>
+    <div class="input-row"><label>Цвет</label><input id="textColor" type="color" value="#ffffff"></div>
+    <div class="input-row"><label>Шрифт</label><select id="textFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Tahoma</option><option>Impact</option></select></div>
+    <button id="addText" class="primary full">Добавить текст</button>
+    <button id="deleteText" class="secondary full" disabled>Удалить выбранный текст</button>
+    <h3>Положение и размер</h3>
+    <div class="control"><div class="control-label"><label>По горизонтали</label><output id="textXOut">—</output></div><input id="textX" type="range" min="0" max="1000" value="500" disabled></div>
+    <div class="control"><div class="control-label"><label>По вертикали</label><output id="textYOut">—</output></div><input id="textY" type="range" min="0" max="1000" value="500" disabled></div>
+    <div class="control"><div class="control-label"><label>Размер текста</label><output id="textSizeOut">—</output></div><input id="textSizeRange" type="range" min="8" max="200" value="48" disabled></div>
+    <div class="control"><div class="control-label"><label>Поворот текста</label><output id="textRotationOut">0°</output></div><input id="textRotationRange" type="range" min="-180" max="180" step="1" value="0" disabled></div>
+    <p class="note">Выберите надпись на фотографии, затем перемещайте её мышью или ползунками. Поворот можно настроить от −180° до 180°.</p>
+  </section>
+  <div class="inspector-footer"><span>Версия 2.0</span><button id="resetAll" class="text-button">Сбросить проект</button></div>
+</aside>
+</main><script src="script.js"></script>
+</body></html>
